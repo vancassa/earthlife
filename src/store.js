@@ -1,5 +1,8 @@
 import Vue from 'vue';
 import Vuex from 'vuex';
+import descriptions from './data/descriptions.json';
+import metrics from './data/metrics.json';
+import actions from './data/actions.json';
 
 Vue.use(Vuex);
 
@@ -214,24 +217,10 @@ export default new Vuex.Store({
     }
   },
   actions: {
-    async getData() {
-      const constructUrl = sheet_name => {
-        const spreadsheet_id = '1YO2KJbhc_91hdYuVHDsosqZTXTURWlyjYsFByDxzK3k';
-        return `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheet_id}/values/${sheet_name}!A2:K200?key=${
-          process.env.VUE_APP_API_KEY
-        }`;
-      };
-
-      const endpoints = [constructUrl('Descriptions'), constructUrl('Metrics'), constructUrl('Actions')];
-      const results = await Promise.all(
-        endpoints.map(endpoint => fetch(endpoint))
-      );
-      const [sheet1, sheet2, sheet3] = await Promise.all(
-        results.map(result => result.json())
-      );
-      this.commit('storeDescriptions', sheet1.values);
-      this.commit('storeQuestions', sheet2.values);
-      this.commit('storeActions', sheet3.values);
+    getData({ commit }) {
+      commit('storeDescriptions', descriptions);
+      commit('storeQuestions', metrics);
+      commit('storeActions', actions);
     }
   }
 });
